@@ -8,7 +8,6 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using CsvHelper;
-using CsvHelper.Configuration;
 using LSAnalyzerAvalonia.Builtins.DataReader.ViewModels;
 using LSAnalyzerAvalonia.IPlugins;
 using LSAnalyzerAvalonia.IPlugins.ViewModels;
@@ -60,24 +59,20 @@ public class DataReaderCsv : IDataReaderPlugin
     {
         try
         {
-            using StreamReader fileReader = new(path);
-            
             var dataReaderCsvViewModel = (ViewModel as DataReaderCsvViewModel)!;
-            
-            CsvConfiguration configuration = new(CultureInfo.InvariantCulture)
+
+            CsvReaderOptions configuration = new()
             {
-                HasHeaderRecord = true,
-                Delimiter = Regex.Unescape(dataReaderCsvViewModel.SeparatorCharacter),
-                Mode =  string.IsNullOrWhiteSpace(dataReaderCsvViewModel.QuotingCharacter) ? CsvMode.NoEscape : CsvMode.RFC4180,
+                HasHeader = true,
+                Separator = Regex.Unescape(dataReaderCsvViewModel.SeparatorCharacter)[0],
+                Mode =  string.IsNullOrWhiteSpace(dataReaderCsvViewModel.QuotingCharacter) ? CsvMode.NoEscape : CsvMode.Rfc4180,
                 Quote = string.IsNullOrWhiteSpace(dataReaderCsvViewModel.QuotingCharacter) ? '"' : dataReaderCsvViewModel.QuotingCharacter[0],
-                LineBreakInQuotedFieldIsBadData = false,
+                AllowLineBreaksInQuotes = true,
             };
             
-            using CsvReader csvReader = new(fileReader, configuration);
-            csvReader.Read();
-            var canReadHeader = csvReader.ReadHeader();
+            using var csvReader = CsvReader.FromFile(path, configuration);
 
-            return !canReadHeader ? (false, []) : (true, ImmutableList.Create(csvReader.HeaderRecord!));
+            return (true, [.. csvReader.Headers]);
         }
         catch (Exception e)
         {

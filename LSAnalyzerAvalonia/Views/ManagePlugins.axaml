@@ -20,14 +20,14 @@
             </dialogHost:DialogHost.DialogContent>
             <Grid RowDefinitions="Auto,*,Auto" Margin="5" ColumnDefinitions="Auto,*">
                 <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Text="Installed plugins:"/>
-                <DataGrid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Name="DataGridPlugins" Margin="0,5,0,0" ItemsSource="{Binding Plugins}" AutoGenerateColumns="False" SelectionMode="Single">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Type" Binding="{Binding PluginType}" Width="100"/>
-                        <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="100"/>
-                        <DataGridTextColumn Header="Name" Binding="{Binding ClassName}" Width="250"/>
-                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
-                    </DataGrid.Columns>
-                </DataGrid>
+                <TableView Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Name="DataGridPlugins" Margin="0,5,0,0" ItemsSource="{Binding Plugins}" SelectionMode="Single">
+                    <TableView.Columns>
+                        <TableViewColumn Header="Type" Binding="{Binding PluginType}" Width="100"/>
+                        <TableViewColumn Header="Version" Binding="{Binding Version}" Width="100"/>
+                        <TableViewColumn Header="Name" Binding="{Binding ClassName}" Width="250"/>
+                        <TableViewColumn Header="Description" Binding="{Binding Description}" Width="*"/>
+                    </TableView.Columns>
+                </TableView>
                 <Button Grid.Row="2" Grid.Column="0" Classes="standard" Margin="0,5,0,0" Content="Add ..." Click="Add_OnClick"/>
                 <Button Grid.Row="2" Grid.Column="1" Classes="standard" Margin="0,5,0,0" HorizontalAlignment="Right" Content="Remove" IsEnabled="{Binding ElementName=DataGridPlugins, Path=SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" Click="Remove_OnClick"/>
             </Grid>

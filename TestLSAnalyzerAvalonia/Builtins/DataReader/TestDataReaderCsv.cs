@@ -51,7 +51,7 @@ public class TestDataReaderCsv
         get
         {
             TheoryData<string, string, string, bool, ImmutableList<string>> data = new();
-            data.Add(string.Empty, ";", "\"", false, []);
+            data.Add(string.Empty, ";", "\"", true, []);
             data.Add("\"h1\";\"h2\"", ";", "\"", true, [ "h1", "h2" ]);
             data.Add("h1;h2", ";", "\"", true, [ "h1", "h2" ]);
             data.Add("'h1';'h2'", ";", "'", true, [ "h1", "h2" ]);

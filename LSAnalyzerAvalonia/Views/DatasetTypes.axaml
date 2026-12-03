@@ -62,13 +62,13 @@
                                     <Button Grid.Column="1" Content="Remove" Classes="small" Margin="0,5,0,0" HorizontalAlignment="Right" IsEnabled="{Binding ElementName=DataGridPVvars, Path=SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding RemovePlausibleValueVariablesCommand}" CommandParameter="{Binding ElementName=DataGridPVvars, Path=SelectedItem}"/>
                                 </Grid>
                             </StackPanel>                           
-                            <DataGrid Grid.Row="1" Name="DataGridPVvars" ItemsSource="{Binding SelectedDatasetType.PVvarsList, FallbackValue={x:Null}}" AutoGenerateColumns="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,5,0,0" SelectionMode="Single">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Regex" Binding="{Binding Regex, UpdateSourceTrigger=LostFocus}" Width="175"/>
-                                    <DataGridTextColumn Header="Display name" Binding="{Binding DisplayName, UpdateSourceTrigger=LostFocus}" Width="175"/>
-                                    <DataGridCheckBoxColumn Header="Mandatory" Binding="{Binding Mandatory}" Width="125"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <TableView Grid.Row="1" Name="DataGridPVvars" ItemsSource="{Binding SelectedDatasetType.PVvarsList, FallbackValue={x:Null}}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,5,0,0" SelectionMode="Single">
+                                <TableView.Columns>
+                                    <TableViewColumn Header="Regex" Binding="{Binding Regex, UpdateSourceTrigger=LostFocus}" Width="175"/>
+                                    <TableViewColumn Header="Display name" Binding="{Binding DisplayName, UpdateSourceTrigger=LostFocus}" Width="175"/>
+                                    <TableViewColumn Header="Mandatory" Binding="{Binding Mandatory}" Width="125"/>
+                                </TableView.Columns>
+                            </TableView>
                         </Grid>
                     </HeaderedContentControl>
                     <HeaderedContentControl Grid.Column="1" Header="Replicate weights" Margin="5,0,0,0">
