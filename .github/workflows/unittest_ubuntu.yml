@@ -17,14 +17,22 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v4
+      with:
+        submodules: 'true'
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 9.0.x
+        dotnet-version: 11.0.x
+    - name: Setup Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v2
+      with:
+        build-warnings: 'allow'
+    - name: Prepare for UniFFI
+      run: cargo +stable install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.1+v0.32.2
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
       run: dotnet build TestLSAnalyzerAvalonia --no-restore
     - name: Test
       working-directory: ./TestLSAnalyzerAvalonia
-      run: dotnet test --no-build --verbosity quiet --filter "FullyQualifiedName~TestLSAnalyzerAvalonia"
+      run: dotnet test --no-build --verbosity detailed --filter "FullyQualifiedName~TestLSAnalyzerAvalonia"

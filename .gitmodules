@@ -1,0 +1,3 @@
+[submodule "replicest"]
+	path = replicest
+	url = https://github.com/konradoberwimmer/replicest
