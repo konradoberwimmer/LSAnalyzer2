@@ -34,10 +34,7 @@
       <ProjectReference Include="..\LSAnalyzerAvalonia.IPlugins\LSAnalyzerAvalonia.IPlugins.csproj"/>
     </ItemGroup>
 
-    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
-      <AdditionalFiles Include="Deps\replicest_server_ubuntu">
-        <Link>replicest_server</Link>
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </AdditionalFiles>
-    </ItemGroup>
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+        <Exec Command="cargo build --manifest-path ../replicest/Cargo.toml --package replicest --bin replicest_server --profile release --target-dir $(OutDir)" />
+    </Target>
 </Project>

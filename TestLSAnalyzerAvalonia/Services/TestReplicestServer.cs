@@ -1,5 +1,4 @@
-using System.Runtime.InteropServices;
-using System.Security.AccessControl;
+using LSAnalyzerAvalonia.Helper;
 using LSAnalyzerAvalonia.Services;
 
 namespace TestLSAnalyzerAvalonia.Services;
@@ -9,12 +8,14 @@ public class TestReplicestServer
     [Fact]
     public async Task TestServerCommunicationWorkflow()
     {
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return;
+        var serverPort = TcpHelper.FreeTcpPort();
+        int dataPort;
+        do
+        {
+            dataPort = TcpHelper.FreeTcpPort();
+        } while (dataPort == serverPort);
         
-        var serverAddress = Path.GetTempFileName();
-        var dataStreamAddress = Path.GetTempFileName();
-        
-        ReplicestServer replicestServerService = new(serverAddress, dataStreamAddress);
+        ReplicestServer replicestServerService = new(serverPort, dataPort);
         
         var (resultStart, exceptionStart) = await replicestServerService.StartServer();
         
@@ -37,36 +38,9 @@ public class TestReplicestServer
     [Fact]
     public async Task TestServerConfigLeadsToError()
     {
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return;
+        ReplicestServer replicestServerService = new(123456789, 987654321);
         
-        ReplicestServer replicestServerService = new("/", "/");
-        
-        var (resultStart, exceptionStart) = await replicestServerService.StartServer();
-        
-        Assert.False(resultStart);
-        Assert.NotNull(exceptionStart);
-    }
-    
-    [Fact]
-    public async Task TestServerNotCreatableAtAddress()
-    {
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return;
-        
-        ReplicestServer replicestServerService = new("/here", "/there");
-        
-        var (resultStart, exceptionStart) = await replicestServerService.StartServer();
-        
-        Assert.False(resultStart);
-        Assert.Null(exceptionStart);
-    }
-
-    [Fact]
-    public void TestInitializeConnectionError()
-    {
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return;
-        
-        ReplicestServer replicestServerService = new("/somewhere", "/somewhere");
-        
+        await replicestServerService.StartServer();
         var (resultConnection, exceptionConnection) = replicestServerService.InitializeConnection();
         
         Assert.False(resultConnection);
@@ -76,22 +50,32 @@ public class TestReplicestServer
     [Fact]
     public void TestIsServerRespondingWhenNotConnected()
     {
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return;
+        var serverPort = TcpHelper.FreeTcpPort();
+        int dataPort;
+        do
+        {
+            dataPort = TcpHelper.FreeTcpPort();
+        } while (dataPort == serverPort);
         
-        ReplicestServer replicestServerService = new("/somewhere", "/somewhere");
+        ReplicestServer replicestServerService = new(serverPort, dataPort);
         
         Assert.False(replicestServerService.IsServerResponding());
+        
+        replicestServerService.InitializeConnection();
+        replicestServerService.ShutdownServer();
     }
     
     [Fact]
     public async Task TestShutDownServerFailsWhenConnectionAlreadyClosed()
     {
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return;
+        var serverPort = TcpHelper.FreeTcpPort();
+        int dataPort;
+        do
+        {
+            dataPort = TcpHelper.FreeTcpPort();
+        } while (dataPort == serverPort);
         
-        var serverAddress = Path.GetTempFileName();
-        var dataStreamAddress = Path.GetTempFileName();
-        
-        ReplicestServer replicestServerService = new(serverAddress, dataStreamAddress);
+        ReplicestServer replicestServerService = new(serverPort, dataPort);
         
         await replicestServerService.StartServer();
         replicestServerService.InitializeConnection();

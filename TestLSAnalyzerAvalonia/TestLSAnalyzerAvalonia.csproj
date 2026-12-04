@@ -91,4 +91,7 @@
       </None>
     </ItemGroup>
 
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+        <Exec Command="cargo build --manifest-path ../replicest/Cargo.toml --package replicest --bin replicest_server --profile release --target-dir $(OutDir)" />
+    </Target>
 </Project>
